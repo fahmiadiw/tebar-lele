@@ -23,8 +23,8 @@ function bacaBentuk(baris) {
   if (!petak.length) return b;
   const ringkas = [0, 1].map(s => {
     const R = petak.map(l => l.p.map(q => q[s])).map(v => [Math.min(...v), Math.max(...v)]).sort((x, y) => x[0] - y[0]), G = []; let ujung = R[0][1];
-    for (const [x, y] of R) { if (x - ujung > 7) G.push([ujung, x]); ujung = Math.max(ujung, y); }
-    return v => v - G.reduce((n, [x, y]) => n + Math.max(0, Math.min(v, y) - x) * (1 - 7 / (y - x)), 0);
+    for (const [x, y] of R) { if (x - ujung > 4) G.push([ujung, x]); ujung = Math.max(ujung, y); }
+    return v => v - G.reduce((n, [x, y]) => n + Math.max(0, Math.min(v, y) - x) * (1 - 4 / (y - x)), 0);
   });
   for (const l of L) {
     const p = l.p.map(q => [ringkas[0](q[0]), ringkas[1](q[1])]);

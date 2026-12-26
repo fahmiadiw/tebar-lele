@@ -72,7 +72,7 @@ function susunBentuk(kolam) {
   const p = 3.4, x0 = Math.min(...xs) - p, y0 = Math.min(...ys) - p;
   EXT = [x0, y0, Math.max(...xs) + p - x0, Math.max(...ys) + p - y0];
   const kurang = belum.map(k => k.nama).concat(BENTUK.gudang ? [] : "gudang");
-  $("cap").textContent = SKETSA ? "Letak dan bentuk kolam masih karangan." : "Letak kolam mengikuti sketsa, jarak antarblok dipersingkat." + (kurang.length ? ` Letak ${kurang.join(" dan ")} masih perkiraan.` : "");
+  $("cap").textContent = SKETSA ? "Letak dan bentuk kolam masih karangan." : "Susunan kolam mengikuti sketsa, jarak antarblok didekatkan." + (kurang.length ? ` Letak ${kurang.join(" dan ")} masih perkiraan.` : "");
 }
 const matang = k => Math.min(k.umur / 90, 1);
 const warna = k => k.kosong ? "var(--empty)" : `color-mix(in oklab, var(--ripe) ${Math.round(matang(k) * 100)}%, var(--young))`;
@@ -106,7 +106,7 @@ function lihatKolam(k) {
 }
 function tataLetak(paksa) {
   const W = stage.clientWidth; if (!W) return;
-  const t = Math.round(Math.max(320, Math.min(W * EXT[3] / EXT[2], innerHeight * .72)));
+  const t = Math.round(Math.max(320, Math.min(W * EXT[3] / EXT[2], innerHeight * .85)));
   if (paksa || Math.abs(t - H0) > 60) { H0 = t; svg.style.height = t + "px"; }
   PENUH = paskan(EXT, W / H0); pasang(PETA.includes(pilih) ? lihatKolam(pilih) : rumah()); tulisLabel();
 }

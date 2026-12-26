@@ -18,7 +18,7 @@ document.querySelectorAll("[data-ic]").forEach(e => e.innerHTML = ico(e.dataset.
 const DIAM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const NS = "http://www.w3.org/2000/svg", svg = $("denah"), stage = $("stage"), sheet = $("sheet");
 const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
-let H, KOLAM, GUDANG, EXT, mode = "pakan", pilih = null;
+let H, KOLAM, PETA, GUDANG, EXT, mode = "pakan", pilih = null;
 const N = {}, IKAN = [], RIAK = [];
 let PAKAN = null;
 
@@ -39,7 +39,7 @@ const batas = (T, s) => { const v = T.map(p => p[s]); return [Math.min(...v), Ma
 const rapat = t => t.flatMap((p, i) => { const q = t[i + 1]; if (!q) return [p]; const n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 2) || 1; return Array.from({ length: n }, (_, j) => [p[0] + (q[0] - p[0]) * j / n, p[1] + (q[1] - p[1]) * j / n]); });
 let SKETSA = false, BENTUK = null;
 function susunBentuk(kolam) {
-  const LB = 13, TG = 11, JR = 2.4, KOL = 4; BENTUK = bacaBentuk(H.D.bentuk);
+  const LB = 13, TG = 11, JR = 2.4, KOL = 4;
   kolam.forEach(k => { const t = BENTUK.kolam[k.asli.trim().toLowerCase()]; if (t) k.titik = tumpul(t); });
   SKETSA = !kolam.some(k => k.titik); let belum = [];
   if (SKETSA) {
@@ -105,7 +105,7 @@ function tataLetak(paksa) {
   const W = stage.clientWidth; if (!W) return;
   const t = Math.round(Math.max(320, Math.min(W * EXT[3] / EXT[2], innerHeight * .72)));
   if (paksa || Math.abs(t - H0) > 60) { H0 = t; svg.style.height = t + "px"; }
-  PENUH = paskan(EXT, W / H0); pasang(pilih ? lihatKolam(pilih) : rumah()); tulisLabel();
+  PENUH = paskan(EXT, W / H0); pasang(PETA.includes(pilih) ? lihatKolam(pilih) : rumah()); tulisLabel();
 }
 
 /* ---------- gambar ---------- */
@@ -162,8 +162,8 @@ function usaiMakan() { if (!PAKAN) return; const b = PAKAN.b; PAKAN = null; IKAN
 
 const nilai = k => k.kosong ? "Kosong" : mode === "pakan" ? angka(k.kini.sak) + " sak" : mode === "umur" ? k.umur + " hari" : jt(k.kini.biaya).replace("Rp ", "");
 function tulisLabel() {
-  if (!KOLAM || !N[KOLAM[0].id]) return; const ppm = svg.clientWidth / VB[2]; LS = Math.max(1.5, 12.5 / ppm);
-  KOLAM.forEach(k => {
+  if (!PETA || !PETA.length || !N[PETA[0].id]) return; const ppm = svg.clientWidth / VB[2]; LS = Math.max(1.5, 12.5 / ppm);
+  PETA.forEach(k => {
     const t = N[k.id].lbl, kecil = k.box[2] * ppm < 95, s = Math.min(LS, k.box[2] / (kecil ? 4.1 : 5.3)); /* kolam kecil di layar: cukup hurufnya */ t.textContent = ""; t.setAttribute("y", (k.cy - .25 * s).toFixed(2)); t.setAttribute("stroke-width", (.2 * s).toFixed(2));
     el("tspan", { class: "nm", x: k.cx, "font-size": (s * (kecil ? 1.2 : .95)).toFixed(2) }, t).textContent = kecil ? k.kode : k.nama;
     el("tspan", { class: "vl", x: k.cx, dy: (1.3 * s).toFixed(2), "font-size": (s * 1.12).toFixed(2) }, t).textContent = nilai(k);
@@ -196,12 +196,12 @@ function gambar() {
   const poh = el("g", { class: "alam" }, svg), u = undian(5), P = [];
   for (let i = 0; i < 900 && P.length < 46; i++) {
     const r = .9 + u() * 1.7, a = x - 5 + u() * (w + 10), b = y - 5 + u() * (h + 10);
-    if (Math.hypot(a - GUDANG.x, b - GUDANG.y - 1.5) < r + 6.5 || P.some(q => Math.hypot(a - q[0], b - q[1]) < (r + q[2]) * .8) || rute.some(q => Math.hypot(a - q[0], b - q[1]) < r + 2.2) || KOLAM.concat(SKETSA ? [] : BENTUK.lain).some(k => dalam(k.titik, a, b) || tepi(k.titik, a, b) < r + .9)) continue;
+    if (Math.hypot(a - GUDANG.x, b - GUDANG.y - 1.5) < r + 6.5 || P.some(q => Math.hypot(a - q[0], b - q[1]) < (r + q[2]) * .8) || rute.some(q => Math.hypot(a - q[0], b - q[1]) < r + 2.2) || PETA.concat(SKETSA ? [] : BENTUK.lain).some(k => dalam(k.titik, a, b) || tepi(k.titik, a, b) < r + .9)) continue;
     P.push([a, b, r]);
   }
   P.sort((a, b) => a[1] - b[1]).forEach(([a, b, r]) => { el("ellipse", { cx: a + r * .28, cy: b + r * .4, rx: r * 1.05, ry: r * .95, fill: "rgb(0 0 0/.17)" }, poh); el("circle", { cx: a, cy: b, r, style: "fill:var(--tree-b)" }, poh); el("circle", { cx: a - r * .18, cy: b - r * .22, r: r * .72, style: "fill:var(--tree-a)" }, poh); });
   const lb = el("g", {}, svg), la = el("g", {}, svg), ll = el("g", { class: "lbls" }, svg);
-  KOLAM.forEach((k, i) => {
+  PETA.forEach((k, i) => {
     const D = "M" + k.titik.map(p => p.map(n => n.toFixed(3)).join(" ")).join("L") + "Z"; el("path", { d: D }, el("clipPath", { id: "c" + i }, d));
     const bk = el("g", { class: "bk" }, lb); el("path", { class: "shd", d: D, transform: "translate(.5 .7)" }, bk); el("path", { class: "bkd", d: D }, bk); el("path", { class: "bkl", d: D }, bk);
     const pg = el("g", { class: "pg" }, la), air = el("path", { class: "pond" + (k.telat ? " cek" : ""), d: D, style: `fill:${warna(k)}`, tabindex: 0, role: "button" }, pg);
@@ -223,7 +223,7 @@ svg.addEventListener("click", e => {
   if (geser) { geser = false; return; }
   if (N.gudang && N.gudang.contains(e.target)) return bukaGudang();
   const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()), tol = 14 * VB[2] / svg.clientWidth;
-  let b = null, bd = 1e9; KOLAM.forEach(k => { const d = dalam(k.titik, p.x, p.y) ? 0 : tepi(k.titik, p.x, p.y); if (d < bd) { bd = d; b = k; } });
+  let b = null, bd = 1e9; PETA.forEach(k => { const d = dalam(k.titik, p.x, p.y) ? 0 : tepi(k.titik, p.x, p.y); if (d < bd) { bd = d; b = k; } });
   if (b && bd <= tol) { if (b !== pilih) buka(b); } else if (pilih) tutup();
 });
 function zoom(cx, cy, f, halus) {
@@ -247,8 +247,8 @@ $("feed").onclick = () => beriMakan(pilih);
 
 /* ---------- panel ---------- */
 function tandai() {
-  KOLAM.forEach(k => { const n = N[k.id], s = k === pilih; n.air.classList.toggle("sel", s); n.pg.classList.toggle("on", s); n.bk.classList.toggle("on", s); });
-  svg.classList.toggle("zoomed", !!pilih); $("back").hidden = !pilih; $("feed").hidden = !pilih || !!pilih.kosong; $("ctl").hidden = !!pilih;
+  PETA.forEach(k => { const n = N[k.id], s = k === pilih; n.air.classList.toggle("sel", s); n.pg.classList.toggle("on", s); n.bk.classList.toggle("on", s); });
+  const diPeta = PETA.includes(pilih); svg.classList.toggle("zoomed", diPeta); $("back").hidden = !diPeta; $("feed").hidden = !diPeta || !!pilih.kosong; $("ctl").hidden = !!pilih;
 }
 function tampil(kepala, isi) {
   if (sheet.hidden) sheet.classList.remove("full");
@@ -304,8 +304,8 @@ function riwayat(s) {
   return b.slice(0, 4).join("") + (b.length > 4 ? `<details><summary>Lihat ${b.length - 4} tanggal sebelumnya</summary>${b.slice(4).join("")}</details>` : "");
 }
 function buka(k, kabar) {
-  if (!k) return; if (!pilih) VIEW = VIEW && VB.slice(); usaiMakan(); pilih = k; tandai(); gerak(lihatKolam(k));
-  const r = stage.getBoundingClientRect(); scrollTo({ top: scrollY + r.top, behavior: DIAM ? "auto" : "smooth" }); riak(k, k.cx, k.cy, 4);
+  if (!k) return; if (!pilih) VIEW = VIEW && VB.slice(); usaiMakan(); pilih = k; tandai(); const diPeta = PETA.includes(k); gerak(diPeta ? lihatKolam(k) : rumah());
+  const r = stage.getBoundingClientRect(); scrollTo({ top: scrollY + r.top, behavior: DIAM ? "auto" : "smooth" }); if (diPeta) riak(k, k.cx, k.cy, 4);
   const i = KOLAM.indexOf(k), a = KOLAM[i - 1], z = KOLAM[i + 1], s = k.kini, tot = s.biaya || 1;
   const nb = (q, t, l) => `<button class="nb" type="button" ${q ? `data-k="${esc(q.id)}"` : "disabled"} aria-label="${l}">${t}</button>`;
   const bibit = tulisBibit(s);
@@ -442,13 +442,13 @@ function segarkan(data) {
   /* kolam ditambah atau dihapus di tempat lain: gambar ulang seluruh peta */
   if (H.kolam.map(k => k.id).sort().join() !== KOLAM.map(k => k.id).sort().join()) return location.reload();
   H.kolam.forEach(b => Object.assign(KOLAM.find(k => k.id === b.id), b)); angkaAtas(); tulisLabel(); perluDicek(); daftar();
-  KOLAM.forEach(k => { N[k.id].air.classList.toggle("cek", k.telat); N[k.id].air.style.fill = warna(k); });
+  PETA.forEach(k => { N[k.id].air.classList.toggle("cek", k.telat); N[k.id].air.style.fill = warna(k); });
   aliran();
   IKAN.forEach(f => { f.L = (.9 + 1.6 * matang(f.k)) * f.beda; f.g.style.display = f.k.kosong ? "none" : ""; });
 }
 function angkaAtas() {
   const isi = KOLAM.filter(k => !k.kosong), n = KOLAM.length - isi.length; $("s-pakan").textContent = angka(jumlah(isi, k => k.kini.sak)) + " sak"; $("s-biaya").textContent = jt(jumlah(isi, k => k.kini.biaya));
-  $("sub").textContent = `${KOLAM.length} kolam${n ? `, ${n} kosong` : ""} · data ${tgl(H.hariIni)} pukul ${new Date().toTimeString().slice(0, 5).replace(":", ".")}`;
+  $("sub").textContent = `${PETA.length} kolam${KOLAM.filter(k => !PETA.includes(k)).map(k => " dan " + k.nama).join("")}${n ? `, ${n} kosong` : ""} · data ${tgl(H.hariIni)} pukul ${new Date().toTimeString().slice(0, 5).replace(":", ".")}`;
 }
 
 /* ---------- catat bibit ---------- */
@@ -514,9 +514,9 @@ sheet.addEventListener("click", async e => {
 function perluDicek() {
   const L = [], minta = (H.D.requests || []).length, nm = ks => ks.map(k => k.nama.replace("Kolam ", "")).join(", ");
   if (minta) L.push(["bad", "alert", `${minta} permintaan dari pekerja`, "Minta catatan pakannya diperbaiki", () => bukaPermintaan()]);
-  KOLAM.filter(k => k.telat).forEach(k => L.push(["bad", "clock", `${k.nama}: ${k.diam} hari tanpa catatan pakan`, `Terakhir ${tgl(k.akhir)}. Sudah dipanen?`, () => buka(k)]));
+  PETA.filter(k => k.telat).forEach(k => L.push(["bad", "clock", `${k.nama}: ${k.diam} hari tanpa catatan pakan`, `Terakhir ${tgl(k.akhir)}. Sudah dipanen?`, () => buka(k)]));
   H.stok.filter(s => s.rata > 0 && s.status !== "Aman").forEach(s => L.push([s.status === "Perhatian" ? "" : "bad", "sack", `${s.nama} sisa ${angka(s.sisa)} sak`, s.sisa > 0 ? `Cukup sekitar ${angka(s.cukup, 0)} hari` : "Stok habis", () => bukaGudang()]));
-  const p = KOLAM.filter(k => k.panenHilang.length), b = KOLAM.filter(k => k.tanpaBibit);
+  const p = PETA.filter(k => k.panenHilang.length), b = PETA.filter(k => k.tanpaBibit);
   if (p.length) L.push(["", "fish", `Panen siklus lama belum dicatat`, `${p.length} kolam: ${nm(p)}`, () => bukaDaftar("Panen belum dicatat", "Sudah masuk siklus baru, tapi panen siklus lamanya kosong", p)]);
   if (b.length) L.push(["", "sprout", `Bibit belum dicatat`, `${b.length} kolam: ${nm(b)}`, () => bukaDaftar("Bibit belum dicatat", "Biaya kolam ini baru menghitung pakan", b)]);
   $("s-cek").textContent = L.length + " hal"; $("cek").hidden = !L.length;
@@ -566,8 +566,11 @@ $("fl").onclick = $("fchips").onclick = klikAlir;
   try { H = hitung(await muatData()); } catch (e) { $("sub").innerHTML = `Data belum bisa dibuka. ${esc(e.message)} <button type="button" class="kedua" onclick="location.reload()">Coba lagi</button>`; return; }
   KOLAM = H.kolam; $("isi").hidden = false; $("lg-hari").textContent = BATAS_PAKAN;
   if (!KOLAM.length) { $("isi").hidden = true; $("sub").textContent = "Belum ada kolam di Sheet."; return; }
+  /* yang di Sheet tercatat sebagai kolam tapi sebenarnya bukan: tidak digambar, tapi tetap ada di daftar dan total */
+  BENTUK = bacaBentuk(H.D.bentuk); PETA = KOLAM.filter(k => !BENTUK.bukan.includes(k.asli.trim().toLowerCase()));
+  if (!PETA.length) PETA = KOLAM;
   angkaAtas();
-  susunBentuk(KOLAM); gambar(); tataLetak(true); perluDicek(); daftar(); aliran(); mulaiDetak();
+  susunBentuk(PETA); gambar(); tataLetak(true); perluDicek(); daftar(); aliran(); mulaiDetak();
   /* dibuka lagi setelah lama ditinggal: ambil data terbaru, asal tidak sedang mengisi */
   document.addEventListener("visibilitychange", async () => {
     if (document.hidden || sibuk || !sheet.hidden || Date.now() - diambil < 120000) return;

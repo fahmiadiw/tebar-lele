@@ -2,14 +2,16 @@
    Satu baris satu bentuk, satuannya meter, y makin besar ke bawah:
      kolam | KOLAM A | 0,0; 12,0; 12,10; 0,10      nama harus sama dengan tab Ponds
      lain | X | ...                                petak yang tidak ada di tab Ponds, hanya digambar pucat
+     bukan kolam | NAMA                            ada di tab Ponds tapi bukan kolam: tidak digambar, catatannya tetap ada
      jalan | Jalan | x,y; x,y; ...                 garis tengah jalan
      gudang | Gudang | x,y                         titik tengah gudang
    Kalau titiknya bujur,lintang dari survei, tambahkan satu baris: satuan | derajat
    Kolam yang belum punya baris ditaruh di tempat kosong. Kalau tabnya kosong, dipakai DENAH_SEMENTARA. */
 function bacaBentuk(baris) {
-  const b = { kolam: {}, lain: [], jalan: [], gudang: null, ada: false }; let L = [];
+  const b = { kolam: {}, lain: [], jalan: [], gudang: null, bukan: [] }; let L = [];
   for (const t of baris || []) {
     const [jenis, nama = "", titik = ""] = t.split("|").map(x => x.trim());
+    if (jenis.toLowerCase() === "bukan kolam") { b.bukan.push(nama.toLowerCase()); continue; }
     const p = titik.split(";").map(q => q.split(",").map(Number)).filter(q => q.length === 2 && q.every(Number.isFinite));
     if (p.length) L.push({ jenis: jenis.toLowerCase(), nama, p });
   }
@@ -26,7 +28,7 @@ function bacaBentuk(baris) {
   });
   for (const l of L) {
     const p = l.p.map(q => [ringkas[0](q[0]), ringkas[1](q[1])]);
-    if (l.jenis === "kolam" && p.length > 2) { b.kolam[l.nama.toLowerCase()] = p; b.ada = true; } else if (l.jenis === "lain" && p.length > 2) b.lain.push({ nama: l.nama, titik: p });
+    if (l.jenis === "kolam" && p.length > 2) b.kolam[l.nama.toLowerCase()] = p; else if (l.jenis === "lain" && p.length > 2) b.lain.push({ nama: l.nama, titik: p });
     else if (l.jenis === "jalan" && p.length > 1) b.jalan.push(p); else if (l.jenis === "gudang") b.gudang = p[0];
   }
   return b;

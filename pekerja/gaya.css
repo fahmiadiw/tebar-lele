@@ -1,0 +1,67 @@
+/* Warna sama dengan peta pemilik. Huruf dan tombol dibuat lebih besar. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#edf2f7,#0b121a);--surface:light-dark(#fff,#152130);--ink:light-dark(#0b1b2b,#e8eff6);--muted:light-dark(#4a5b6c,#a9bac9);--line:light-dark(#cfd9e3,#33465c);
+  --bar1:light-dark(#0a3253,#06223a);--bar2:light-dark(#0e6488,#0a4a66);--chip:#ffc531;--chip-ink:#2a1d00;
+  --air:light-dark(#2474bd,#2a6fb4);--jadi:light-dark(#23803e,#237d40);--bank:light-dark(#d9c698,#4b4230);
+  --bad:light-dark(#b62c1d,#ff8a78);--warn-bg:light-dark(#fff0d2,#3a2a0c);--outer:light-dark(#dfe6ed,#060a0f);
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{background:var(--outer)}
+body{margin:0 auto;max-width:560px;min-height:100svh;background:var(--bg);color:var(--ink);font:600 18px/1.4 var(--font);overflow-x:clip}
+h1,h2,p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--chip);outline-offset:2px}
+h1:focus{outline:0}
+header,main,.contoh{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{position:relative;color:#fff;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:40px;background:linear-gradient(165deg,var(--bar1),var(--bar2))}
+.ombak{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:26px}.ombak path{fill:var(--bg)}
+.atas{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+#logo{font-weight:800;font-size:22px}#tgl{font-size:17px;text-align:right}
+#kembali{min-height:48px;padding:0 16px 0 12px;border:0;border-radius:14px;background:rgb(255 255 255/.18);font-weight:800}
+h1{font-size:32px;font-weight:800;line-height:1.15;letter-spacing:-.02em;margin-top:12px}
+.contoh{font-size:16px;color:var(--muted);padding-top:4px;padding-bottom:12px}
+main{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
+/* 1. kolam */
+.kolam{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kolam button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:96px;padding:6px 4px;border:4px solid var(--bank);background:var(--air);color:#fff;border-radius:34px 28px 36px 26px}
+.kolam button:nth-child(3n+2){border-radius:26px 36px 28px 34px}.kolam button:nth-child(3n){border-radius:36px 30px 26px 32px}
+.kolam b{font-size:34px;font-weight:800;line-height:1.05}.kolam b.pjg{font-size:19px}
+.kolam small{font-size:15px;font-weight:700}
+.kolam .sudah{background:var(--jadi)}.kolam button:active{transform:scale(.97)}
+.kolam button:disabled{background:none;color:var(--muted);border-style:dashed;cursor:default}
+/* 2. pakan */
+.pakan{display:grid;gap:12px}
+.pakan button{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:14px;align-items:center;min-height:84px;padding:8px 18px 8px 14px;text-align:left;border:2px solid var(--line);border-radius:20px;background:var(--surface)}
+.pakan b{font-size:26px;font-weight:800;white-space:nowrap}.pakan small{font-size:17px;color:var(--muted);white-space:nowrap}
+.pakan svg{width:56px;height:60px;display:block}
+.pakan button:active,.angka button:active{border-color:var(--air)}
+h2{font-size:20px;font-weight:800;margin:30px 0 10px}
+.habis{padding:14px 16px;border-radius:16px;background:var(--warn-bg);font-size:17px;margin-top:20px}.habis b{font-weight:800}
+/* 3. jumlah */
+.angka{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.angka button{min-height:92px;border:2px solid var(--line);border-radius:20px;background:var(--surface);font-size:38px;font-weight:800}
+.angka button[aria-pressed=true]{background:var(--air);border-color:var(--air);color:#fff}
+.angka button:disabled,.geser button:disabled{opacity:.35;cursor:default}
+.geser{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;gap:10px;align-items:center;margin-top:14px;text-align:center}
+.geser button{height:64px;border:2px solid var(--line);border-radius:18px;background:var(--surface);font-size:34px;font-weight:800;line-height:1}
+.geser output{font-size:32px;font-weight:800}
+.ket{font-size:17px;color:var(--muted);margin-bottom:12px}.ket b{display:block;font-size:22px;font-weight:800;color:var(--ink)}
+.salah{color:var(--bad);font-weight:800;margin-top:12px}.salah:empty{display:none}
+.utama{display:block;width:100%;min-height:68px;margin-top:14px;padding:8px 14px;border:0;border-radius:20px;background:var(--chip);color:var(--chip-ink);font-size:24px;font-weight:800}
+.utama:disabled{background:var(--line);color:var(--muted);cursor:default}
+.kedua{display:block;width:100%;min-height:60px;margin-top:12px;padding:8px 14px;border:2px solid var(--line);border-radius:18px;background:var(--surface);font-size:19px;font-weight:800}
+.kedua.merah{color:var(--bad)}
+.lekat{position:sticky;bottom:0;margin:0 -16px;padding:2px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg)}
+/* selesai dan daftar */
+.hasil{padding:22px 18px;border-radius:24px;background:var(--jadi);color:#fff;text-align:center;margin-bottom:18px}
+.hasil svg{width:72px;height:72px}.hasil b{display:block;font-size:34px;font-weight:800;line-height:1.2}.hasil span{display:block;font-size:22px}
+.daftar{display:grid;gap:10px}
+.daftar button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;min-height:68px;padding:10px 16px;text-align:left;border:2px solid var(--line);border-radius:18px;background:var(--surface)}
+.daftar b{font-size:20px;font-weight:800}.daftar span{color:var(--muted);font-size:17px;grid-column:1}.daftar i{grid-column:2;grid-row:1/3;font-style:normal;font-weight:800;color:var(--air)}
+:root[data-theme=dark] .daftar i{color:#7db8ee}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .daftar i{color:#7db8ee}}
+.daftar button:disabled{cursor:default}
+
+/* versi tersambung */
+.akun{margin-top:28px;font-size:16px;color:var(--muted)}.akun a,.akun button{display:inline-flex;align-items:center;min-height:48px;padding:0 10px;border:0;background:none;color:inherit;font-weight:800;text-decoration:underline}

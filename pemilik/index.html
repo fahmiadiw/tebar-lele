@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Peta kolam pemilik</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="gaya.css">
+</head><body>
+<header class="appbar gut">
+  <div class="brand">
+    <div class="logo"><span class="mark" data-ic="fish"></span>Tebar</div>
+    <div class="tb"><a class="gudang-btn beri" href="../pekerja/">Beri pakan</a><button class="gudang-btn" id="btn-gudang" type="button"><span data-ic="wh"></span>Gudang</button></div>
+  </div>
+  <h1>Hamparan kolam</h1>
+  <p class="meta" id="sub">Memuat data…</p>
+  <svg class="wave" viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14C60 28 120 2 200 14S340 28 400 10V26H0Z"/></svg>
+</header>
+<main id="isi" hidden>
+  <div class="gut">
+    <section class="sum" aria-label="Ringkasan siklus berjalan">
+      <div class="sc"><span class="lb">Pakan masuk</span><b id="s-pakan"></b><small>siklus berjalan</small></div>
+      <div class="sc"><span class="lb">Biaya</span><b id="s-biaya"></b><small>pakan dan bibit</small></div>
+      <button class="sc bd" id="btn-cek" type="button"><span class="lb">Perlu dicek</span><b id="s-cek"></b><small>Ketuk untuk lihat</small></button>
+    </section>
+    <div class="seg" id="seg" role="group" aria-label="Angka di atas kolam">
+      <i class="thumb"></i>
+      <button type="button" aria-pressed="true" data-m="pakan">Pakan</button>
+      <button type="button" aria-pressed="false" data-m="umur">Umur</button>
+      <button type="button" aria-pressed="false" data-m="biaya">Biaya</button>
+    </div>
+  </div>
+  <div class="stage" id="stage">
+    <svg id="denah" role="group" aria-label="Peta kolam"></svg>
+    <button class="ov pane back" id="back" type="button" hidden>← Semua kolam</button>
+    <button class="ov feed" id="feed" type="button" hidden><span data-ic="fish"></span>Lihat ikan makan</button>
+  </div>
+  <div class="gut">
+    <div class="under"><p class="cap" id="cap"></p>
+    <div class="ctl" id="ctl">
+      <button class="cb" id="z-in" type="button" aria-label="Perbesar peta" data-ic="plus"></button>
+      <button class="cb" id="z-out" type="button" aria-label="Perkecil peta" data-ic="minus"></button>
+      <button class="cb" id="z-all" type="button" aria-label="Lihat semua kolam" data-ic="fit"></button>
+    </div>
+    </div>
+    <div class="sec-h" id="cek"><h2>Perlu dicek</h2></div>
+    <div class="cards" id="cards"></div>
+    <div class="sec-h"><h2>Semua kolam</h2><span id="ls-sub"></span></div>
+    <div class="list" id="list"></div>
+    <div class="sec-h"><h2>Ke mana pakan pergi</h2><span id="fl-sub"></span></div>
+    <div class="fl">
+      <div class="ptabs" id="ptabs" role="group" aria-label="Periode"><button type="button" data-p="7">7 hari</button><button type="button" data-p="30">30 hari</button><button type="button" data-p="0">Semua</button></div>
+      <p class="fl-sum" id="fl-sum"></p>
+      <div id="fl"></div>
+      <div class="fchips" id="fchips"></div>
+    </div>
+    <details class="legend"><summary>Arti warna dan ikan</summary>
+      <div class="grad"><i></i><div><span>Baru mulai</span><span>90 hari atau lebih</span></div></div>
+      <p><i class="dash ksg"></i>Oranye: kolam kosong, menunggu bibit berikutnya.</p>
+      <p><i class="dash"></i>Garis putus-putus: tidak ada catatan pakan lebih dari <span id="lg-hari"></span> hari.</p>
+      <p>Ikan makin besar mengikuti umur kolam. Jumlah ikan di gambar hanya hiasan, bukan jumlah bibit.</p>
+      <p>Biaya pakan dihitung dari harga nota paling lama lebih dulu, sama seperti di aplikasi Tebar.</p>
+    </details>
+    <p class="akun">Masuk sebagai <b id="siapa"></b><button type="button" class="kedua" id="btn-keluar">Keluar</button></p>
+  </div>
+</main>
+<div class="sheet" id="sheet" role="dialog" aria-labelledby="sh-title" hidden></div>
+<script src="../pengaturan.js"></script>
+<script src="../sambung.js"></script>
+<script src="sumber.js"></script>
+<script src="bentuk-kolam.js"></script>
+<script src="hitung.js"></script>
+<script src="belanja.js"></script>
+<script src="panen.js"></script>
+<script src="bibit.js"></script>
+<script src="peta.js"></script>
+</body></html>

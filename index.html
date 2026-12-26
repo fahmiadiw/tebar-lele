@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Tebar Lele</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="pekerja/gaya.css">
+<style>
+label{display:block;font-size:18px;font-weight:800;margin:20px 0 8px}
+input{width:100%;min-height:64px;padding:8px 18px;border:2px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);font:800 24px/1.2 var(--font)}
+input:focus-visible{outline:4px solid var(--chip);outline-offset:2px}
+.utama{margin-top:24px}
+</style>
+</head><body>
+<header>
+  <div class="atas"><span id="logo">Tebar</span></div>
+  <h1>Masuk</h1>
+  <svg class="ombak" viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14C60 28 120 2 200 14S340 28 400 10V26H0Z"/></svg>
+</header>
+<main>
+  <form id="masuk" novalidate>
+    <p class="ket" id="info" hidden>Waktu masuknya sudah habis. Masuk lagi, ya.</p>
+    <label for="nama">Username</label><input id="nama" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40">
+    <label for="pin">PIN</label><input id="pin" type="password" autocomplete="current-password" maxlength="60">
+    <p class="salah" id="salah" role="alert"></p>
+    <button class="utama" type="submit" id="tombol">Masuk</button>
+  </form>
+</main>
+<script src="pengaturan.js"></script>
+<script src="sambung.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const buka = peran => location.replace(peran === "owner" ? "pemilik/" : "pekerja/");
+const s = sesi();
+if (s.token) buka(s.peran);
+$("info").hidden = !/habis/.test(location.search);
+$("masuk").onsubmit = async e => {
+  e.preventDefault();
+  const username = $("nama").value.trim(), pin = $("pin").value;
+  if (!username || !pin) { $("salah").textContent = "Isi username dan PIN dulu."; $(username ? "pin" : "nama").focus(); return; }
+  $("salah").textContent = ""; $("tombol").disabled = true; $("tombol").textContent = "Memeriksa…";
+  try { const h = await kirim("masuk", { username, pin }); simpanSesi({ token: h.token, peran: h.me.role, nama: h.me.name }); buka(h.me.role); }
+  catch (x) { $("salah").textContent = x.message; $("tombol").disabled = false; $("tombol").textContent = "Masuk"; }
+};
+}
+</script>
+</body></html>

@@ -42,6 +42,9 @@ function susunBentuk(kolam) {
   const LB = 13, TG = 11, JR = 2.4, KOL = 4;
   kolam.forEach(k => { const t = BENTUK.kolam[k.asli.trim().toLowerCase()]; if (t) k.titik = tumpul(t); });
   SKETSA = !kolam.some(k => k.titik); let belum = [];
+  /* ada di denah tapi belum ada di tab Ponds: digambar pucat, jadi kolam biasa begitu ditambahkan di Sheet */
+  const dikenal = KOLAM.map(k => k.asli.trim().toLowerCase());
+  Object.entries(BENTUK.kolam).forEach(([n, t]) => { if (!dikenal.includes(n)) BENTUK.lain.push({ nama: namaKolam(n).kode, titik: t }); });
   if (SKETSA) {
     kolam.forEach((k, i) => { const d = DENAH_SEMENTARA[k.kode]; if (d) k.titik = takBeraturan(d, i + 1, true); });
     kolam.filter(k => !k.titik).forEach((k, i) => k.titik = takBeraturan([(i % KOL) * (LB + JR), 88 + Math.floor(i / KOL) * (TG + JR), LB, TG], i + 31));
@@ -165,7 +168,7 @@ function tulisLabel() {
   if (!PETA || !PETA.length || !N[PETA[0].id]) return; const ppm = svg.clientWidth / VB[2]; LS = Math.max(1.5, 12.5 / ppm);
   PETA.forEach(k => {
     const t = N[k.id].lbl, kecil = k.box[2] * ppm < 95, s = Math.min(LS, k.box[2] / (kecil ? 4.1 : 5.3)); /* kolam kecil di layar: cukup hurufnya */ t.textContent = ""; t.setAttribute("y", (k.cy - .25 * s).toFixed(2)); t.setAttribute("stroke-width", (.2 * s).toFixed(2));
-    el("tspan", { class: "nm", x: k.cx, "font-size": (s * (kecil ? 1.2 : .95)).toFixed(2) }, t).textContent = kecil ? k.kode : k.nama;
+    el("tspan", { class: "nm", x: k.cx, "font-size": (s * (!kecil ? .95 : k.kode.length > 2 ? .85 : 1.2)).toFixed(2) }, t).textContent = kecil && k.kode.length < 3 ? k.kode : k.nama;
     el("tspan", { class: "vl", x: k.cx, dy: (1.3 * s).toFixed(2), "font-size": (s * 1.12).toFixed(2) }, t).textContent = nilai(k);
     N[k.id].air.setAttribute("aria-label", k.kosong ? k.nama + ", kosong" : `${k.nama}, ${angka(k.kini.sak)} sak, umur ${k.umur} hari, biaya ${jt(k.kini.biaya)}`);
   });

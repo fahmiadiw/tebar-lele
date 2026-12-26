@@ -1,7 +1,7 @@
 /* LETAK KOLAM. Letak yang asli disimpan di tab BentukKolam di Google Sheet, bukan di sini, karena repo ini publik.
    Satu baris satu bentuk, satuannya meter, y makin besar ke bawah:
-     kolam | KOLAM A | 0,0; 12,0; 12,10; 0,10      nama harus sama dengan tab Ponds
-     lain | X | ...                                petak yang tidak ada di tab Ponds, hanya digambar pucat
+     kolam | KOLAM A | 0,0; 12,0; 12,10; 0,10      nama sama dengan tab Ponds; yang belum ada di sana digambar pucat
+     lain | X | ...                                petak lain, hanya digambar pucat
      bukan kolam | NAMA                            ada di tab Ponds tapi bukan kolam: tidak digambar, catatannya tetap ada
      jalan | Jalan | x,y; x,y; ...                 garis tengah jalan
      gudang | Gudang | x,y                         titik tengah gudang

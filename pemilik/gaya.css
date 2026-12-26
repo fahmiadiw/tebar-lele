@@ -148,3 +148,4 @@ main{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}body.open main{
 /* versi tersambung */
 .tb{display:flex;gap:8px}.beri{background:rgb(255 255 255/.18);color:#fff;padding:0 14px;text-decoration:none}
 .akun{margin:20px 0 8px;font-size:14px;color:var(--muted)}.minta{padding:14px}.minta p{margin-top:6px}.meta .kedua{color:#fff}
+.lain{fill:var(--grass-d);fill-opacity:.35;stroke:var(--grass-d);stroke-width:.35;stroke-dasharray:1.2 .8}.lain-t{fill:var(--ink);opacity:.5;font-weight:700;text-anchor:middle}

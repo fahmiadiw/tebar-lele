@@ -32,32 +32,44 @@ function takBeraturan([x, y, w, h], benih, bengkok) {
   for (let n = 0; n < 2; n++) t = t.flatMap((p, i) => { const q = t[(i + 1) % t.length], s = n ? .25 : .16; return [[p[0] + (q[0] - p[0]) * s, p[1] + (q[1] - p[1]) * s], [q[0] - (q[0] - p[0]) * s, q[1] - (q[1] - p[1]) * s]]; });
   return bengkok ? t.map(p => lekuk(...p)) : t;
 }
-let SKETSA = false;
+/* sudut petak asli dihaluskan sedikit */
+const tumpul = t => t.flatMap((p, i) => [t[(i + t.length - 1) % t.length], t[(i + 1) % t.length]].map(q => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, n = Math.min(1.2, d * .2) / d; return [p[0] + (q[0] - p[0]) * n, p[1] + (q[1] - p[1]) * n]; }));
+const batas = (T, s) => { const v = T.map(p => p[s]); return [Math.min(...v), Math.max(...v)]; };
+/* titik di sepanjang garis, tiap 2 meter */
+const rapat = t => t.flatMap((p, i) => { const q = t[i + 1]; if (!q) return [p]; const n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 2) || 1; return Array.from({ length: n }, (_, j) => [p[0] + (q[0] - p[0]) * j / n, p[1] + (q[1] - p[1]) * j / n]); });
+let SKETSA = false, BENTUK = null;
 function susunBentuk(kolam) {
-  const LB = 13, TG = 11, JR = 2.4, KOL = 4;
-  const ada = kolam.filter(k => Array.isArray(BENTUK_KOLAM[k.id]) && BENTUK_KOLAM[k.id].length > 2);
-  SKETSA = !ada.length; let bawah = 0, kiri = 0;
-  if (ada.length) {
-    const semua = ada.flatMap(k => BENTUK_KOLAM[k.id]);
-    const lo = jumlah(semua, p => p[0]) / semua.length, la = jumlah(semua, p => p[1]) / semua.length;
-    ada.forEach(k => { k.titik = BENTUK_KOLAM[k.id].map(p => [(p[0] - lo) * 111320 * Math.cos(la * Math.PI / 180), -(p[1] - la) * 110574]); k.survei = true; });
-    const xs = ada.flatMap(k => k.titik.map(p => p[0])), ys = ada.flatMap(k => k.titik.map(p => p[1]));
-    kiri = (Math.min(...xs) + Math.max(...xs)) / 2 - (KOL * LB + (KOL - 1) * JR) / 2; bawah = Math.max(...ys) + 5;
-  } else { kolam.forEach((k, i) => { const d = DENAH_SEMENTARA[k.kode]; if (d) k.titik = takBeraturan(d, i + 1, true); }); bawah = 88; }
-  /* kolam yang belum punya tempat (baru ditambah, atau belum disurvei) berjajar di bawah */
-  const kotak = i => [kiri + (i % KOL) * (LB + JR), bawah + Math.floor(i / KOL) * (TG + JR)];
-  const sisa = kolam.filter(k => !k.titik); sisa.forEach((k, i) => k.titik = takBeraturan([...kotak(i), LB, TG], i + 31));
-  const [gx, gy] = SKETSA ? lekuk(...DENAH_SEMENTARA.gudang) : kotak(sisa.length).map((v, i) => v + (i ? TG / 2 - 1 : LB / 2)); GUDANG = { x: gx, y: gy };
+  const LB = 13, TG = 11, JR = 2.4, KOL = 4; BENTUK = bacaBentuk(H.D.bentuk);
+  kolam.forEach(k => { const t = BENTUK.kolam[k.asli.trim().toLowerCase()]; if (t) k.titik = tumpul(t); });
+  SKETSA = !kolam.some(k => k.titik); let belum = [];
+  if (SKETSA) {
+    kolam.forEach((k, i) => { const d = DENAH_SEMENTARA[k.kode]; if (d) k.titik = takBeraturan(d, i + 1, true); });
+    kolam.filter(k => !k.titik).forEach((k, i) => k.titik = takBeraturan([(i % KOL) * (LB + JR), 88 + Math.floor(i / KOL) * (TG + JR), LB, TG], i + 31));
+    const [x, y] = lekuk(...DENAH_SEMENTARA.gudang); GUDANG = { x, y };
+  } else {
+    BENTUK.lain.forEach(l => l.titik = tumpul(l.titik));
+    /* yang belum ada di denah ditaruh di tempat kosong paling bawah, tidak menimpa kolam atau jalan */
+    const isi = kolam.filter(k => k.titik).map(k => k.titik).concat(BENTUK.lain.map(l => l.titik)), semua = isi.flat(), [x0, x1] = batas(semua, 0), [y0, y1] = batas(semua, 1);
+    const jl = BENTUK.jalan.flatMap(rapat);
+    const tempat = (w, h) => {
+      const bebas = (x, y) => !jl.some(p => p[0] > x - 3 && p[0] < x + w + 3 && p[1] > y - 3 && p[1] < y + h + 3) && !isi.some(t => { const [a, b] = batas(t, 0), [c, d] = batas(t, 1); return a < x + w + 1.5 && b > x - 1.5 && c < y + h + 1.5 && d > y - 1.5; });
+      for (let y = y1 - h; ; y = y <= y0 ? y1 + 2 : y > y1 ? y + 2 : y - 1) for (let x = x1 - w; x >= x0; x--) if (bebas(x, y)) { isi.push([[x, y], [x + w, y + h]]); return [x, y]; }
+    };
+    belum = kolam.filter(k => !k.titik); belum.forEach((k, i) => k.titik = takBeraturan([...tempat(LB, TG), LB, TG], i + 31));
+    if (BENTUK.gudang) GUDANG = { x: BENTUK.gudang[0], y: BENTUK.gudang[1] }; else { const [x, y] = tempat(12, 10); GUDANG = { x: x + 6, y: y + 4 }; }
+  }
+  const { x: gx, y: gy } = GUDANG;
   kolam.forEach(k => {
     const xs = k.titik.map(p => p[0]), ys = k.titik.map(p => p[1]); let a = 0, cx = 0, cy = 0;
     k.titik.forEach(([x1, y1], i) => { const [x2, y2] = k.titik[(i + 1) % k.titik.length], c = x1 * y2 - x2 * y1; a += c; cx += (x1 + x2) * c; cy += (y1 + y2) * c; });
     k.cx = cx / (3 * a); k.cy = cy / (3 * a); k.luas = Math.abs(a / 2);
     k.box = [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
   });
-  const xs = kolam.flatMap(k => [k.box[0], k.box[0] + k.box[2]]).concat(gx - 5, gx + 5), ys = kolam.flatMap(k => [k.box[1], k.box[1] + k.box[3]]).concat(gy - 4, gy + 7);
+  const petak = kolam.flatMap(k => k.titik).concat(SKETSA ? [] : BENTUK.lain.flatMap(l => l.titik)), xs = batas(petak, 0).concat(gx - 5, gx + 5), ys = batas(petak, 1).concat(gy - 4, gy + 7);
   const p = 3.4, x0 = Math.min(...xs) - p, y0 = Math.min(...ys) - p;
   EXT = [x0, y0, Math.max(...xs) + p - x0, Math.max(...ys) + p - y0];
-  $("cap").textContent = ada.length === kolam.length ? "Bentuk kolam sesuai hasil survei lapangan." : ada.length ? `${sisa.length} kolam masih bentuk sementara, menunggu survei lapangan.` : "Letak dan bentuk kolam masih karangan, menunggu survei lapangan.";
+  const kurang = belum.map(k => k.nama).concat(BENTUK.gudang ? [] : "gudang");
+  $("cap").textContent = SKETSA ? "Letak dan bentuk kolam masih karangan." : "Letak kolam mengikuti sketsa, jarak antarblok dipersingkat." + (kurang.length ? ` Letak ${kurang.join(" dan ")} masih perkiraan.` : "");
 }
 const matang = k => Math.min(k.umur / 90, 1);
 const warna = k => k.kosong ? "var(--empty)" : `color-mix(in oklab, var(--ripe) ${Math.round(matang(k) * 100)}%, var(--young))`;
@@ -152,8 +164,8 @@ const nilai = k => k.kosong ? "Kosong" : mode === "pakan" ? angka(k.kini.sak) + 
 function tulisLabel() {
   if (!KOLAM || !N[KOLAM[0].id]) return; const ppm = svg.clientWidth / VB[2]; LS = Math.max(1.5, 12.5 / ppm);
   KOLAM.forEach(k => {
-    const t = N[k.id].lbl, s = Math.min(LS, k.box[2] / 5.3); t.textContent = ""; t.setAttribute("y", (k.cy - .25 * s).toFixed(2)); t.setAttribute("stroke-width", (.2 * s).toFixed(2));
-    el("tspan", { class: "nm", x: k.cx, "font-size": (s * .95).toFixed(2) }, t).textContent = k.nama;
+    const t = N[k.id].lbl, kecil = k.box[2] * ppm < 95, s = Math.min(LS, k.box[2] / (kecil ? 4.1 : 5.3)); /* kolam kecil di layar: cukup hurufnya */ t.textContent = ""; t.setAttribute("y", (k.cy - .25 * s).toFixed(2)); t.setAttribute("stroke-width", (.2 * s).toFixed(2));
+    el("tspan", { class: "nm", x: k.cx, "font-size": (s * (kecil ? 1.2 : .95)).toFixed(2) }, t).textContent = kecil ? k.kode : k.nama;
     el("tspan", { class: "vl", x: k.cx, dy: (1.3 * s).toFixed(2), "font-size": (s * 1.12).toFixed(2) }, t).textContent = nilai(k);
     N[k.id].air.setAttribute("aria-label", k.kosong ? k.nama + ", kosong" : `${k.nama}, ${angka(k.kini.sak)} sak, umur ${k.umur} hari, biaya ${jt(k.kini.biaya)}`);
   });
@@ -175,11 +187,16 @@ function gambar() {
     el("rect", { x: -3.3, y: -1.7, width: 6.6, height: 3.4, rx: .3, class: "jb" }, jb); for (let i = -2.4; i < 3; i += 1.2) el("path", { d: `M${i} -1.7V1.7`, class: "jp" }, jb);
     const [px, py] = lekuk(DENAH_SEMENTARA.gudang[0], 44.5); el("path", { d: `M${px} ${py - 1.5}L${GUDANG.x} ${GUDANG.y}`, class: "j2" }, g);
   }
+  if (!SKETSA) {
+    const g = el("g", { class: "alam" }, svg);
+    BENTUK.jalan.forEach(t => { const a = t[0], b = t[t.length - 1], n = t.length, ujung = (p, q) => [p[0] + (p[0] - q[0]) * 9, p[1] + (p[1] - q[1]) * 9], T = [ujung(a, t[1]), ...t, ujung(b, t[n - 2])]; rute.push(...T.flatMap((p, i) => T[i + 1] ? rapat([p, T[i + 1]]) : [])); el("path", { d: jalur(T), class: "j1" }, g); el("path", { d: jalur(T), class: "j2" }, g); });
+    BENTUK.lain.forEach(l => { el("path", { d: jalur(l.titik) + "Z", class: "lain" }, g); const [a, b] = batas(l.titik, 0), [c, e] = batas(l.titik, 1); el("text", { class: "lain-t", x: (a + b) / 2, y: (c + e) / 2 + 1.3, "font-size": 3.8 }, g).textContent = l.nama === "?" ? "" : l.nama; });
+  }
   /* pohon di sela kolam, letaknya acak tapi selalu sama */
   const poh = el("g", { class: "alam" }, svg), u = undian(5), P = [];
   for (let i = 0; i < 900 && P.length < 46; i++) {
     const r = .9 + u() * 1.7, a = x - 5 + u() * (w + 10), b = y - 5 + u() * (h + 10);
-    if (Math.hypot(a - GUDANG.x, b - GUDANG.y - 1.5) < r + 6.5 || P.some(q => Math.hypot(a - q[0], b - q[1]) < (r + q[2]) * .8) || rute.some(q => Math.hypot(a - q[0], b - q[1]) < r + 2.2) || KOLAM.some(k => dalam(k.titik, a, b) || tepi(k.titik, a, b) < r + .9)) continue;
+    if (Math.hypot(a - GUDANG.x, b - GUDANG.y - 1.5) < r + 6.5 || P.some(q => Math.hypot(a - q[0], b - q[1]) < (r + q[2]) * .8) || rute.some(q => Math.hypot(a - q[0], b - q[1]) < r + 2.2) || KOLAM.concat(SKETSA ? [] : BENTUK.lain).some(k => dalam(k.titik, a, b) || tepi(k.titik, a, b) < r + .9)) continue;
     P.push([a, b, r]);
   }
   P.sort((a, b) => a[1] - b[1]).forEach(([a, b, r]) => { el("ellipse", { cx: a + r * .28, cy: b + r * .4, rx: r * 1.05, ry: r * .95, fill: "rgb(0 0 0/.17)" }, poh); el("circle", { cx: a, cy: b, r, style: "fill:var(--tree-b)" }, poh); el("circle", { cx: a - r * .18, cy: b - r * .22, r: r * .72, style: "fill:var(--tree-a)" }, poh); });

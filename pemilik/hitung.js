@@ -76,7 +76,7 @@ function hitung(D) {
     /* siklus yang baru mulai tidak langsung ditandai: dihitung dari tanggal mulai kalau lebih baru */
     const diam = akhir ? selisihHari(akhir > p.startDate ? akhir : p.startDate, hariIni) : null;
     return {
-      id: p.id, ...namaKolam(p.name), mulai: p.startDate, umur: Math.max(0, selisihHari(p.startDate, p.kosongSejak || hariIni)), kosong: p.kosongSejak || "",
+      id: p.id, asli: p.name, ...namaKolam(p.name), mulai: p.startDate, umur: Math.max(0, selisihHari(p.startDate, p.kosongSejak || hariIni)), kosong: p.kosongSejak || "",
       siklusKe: p.currentCycle, kini, lama, akhir, jeda,
       diam, telat: diam !== null && diam > BATAS_PAKAN && !kini.panen.length && !p.kosongSejak,
       tanpaBibit: !kini.bibit.length,
